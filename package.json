@@ -1,0 +1,30 @@
+{
+  "name": "mcp-diet",
+  "version": "0.1.0",
+  "description": "MCP Context Bloat Profiler & Schema Slimmer — see how many tokens your Claude Code / Cursor MCP servers burn before you type a single prompt, and shrink verbose descriptions deterministically.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "bin": {
+    "mcp-diet": "./bin/mcp-diet.mjs"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/emirflux/mcp-diet.git"
+  },
+  "keywords": [
+    "mcp",
+    "claude-code",
+    "cursor",
+    "token-optimization",
+    "context-window",
+    "ai-agents",
+    "cli",
+    "open-source"
+  ]
+}

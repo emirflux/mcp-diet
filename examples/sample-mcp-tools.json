@@ -1,0 +1,155 @@
+{
+  "tools": [
+    {
+      "name": "github_create_pull_request",
+      "description": "Creates a brand new pull request inside a specified GitHub repository. Use this tool whenever you need to propose code changes from one branch into another base branch, optionally marking the pull request as a draft, requesting specific reviewers, and attaching a comprehensive Markdown description explaining the context, testing steps, and any breaking changes for maintainers reviewing the patch.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "owner": { "type": "string", "description": "The exact GitHub username or organization login that owns the target repository without any leading slashes." },
+          "repo": { "type": "string", "description": "The exact repository name without the .git suffix or owner prefix." },
+          "title": { "type": "string", "description": "A concise, imperative summary title describing what the pull request accomplishes." },
+          "head": { "type": "string", "description": "The name of the source branch containing the commits you want to merge into base." },
+          "base": { "type": "string", "description": "The name of the target branch where changes should be pulled into, such as main." },
+          "body": { "type": "string", "description": "Full Markdown body explaining why the change is needed, implementation details, and how it was tested." },
+          "draft": { "type": "boolean", "description": "Set to true if the pull request is not yet ready for formal code review or merging." }
+        },
+        "required": ["owner", "repo", "title", "head", "base"],
+        "examples": [{ "owner": "octocat", "repo": "hello-world", "title": "Fix bug", "head": "fix-1", "base": "main" }]
+      }
+    },
+    {
+      "name": "github_search_issues",
+      "description": "Searches GitHub issues and pull requests across all public and accessible private repositories using GitHub's full search qualifier syntax including author, labels, state, language, created date ranges, and arbitrary keyword phrases. Returns ranked results with URLs, titles, states, authors, and comment counts.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": { "type": "string", "description": "GitHub search query string supporting qualifiers like is:issue is:open label:bug repo:org/name." },
+          "sort": { "type": "string", "enum": ["comments", "reactions", "created", "updated"], "description": "Optional field used to rank matching issues and pull requests in descending or ascending order." },
+          "per_page": { "type": "number", "description": "Maximum number of results to return per page between 1 and 100 inclusive." }
+        },
+        "required": ["query"]
+      }
+    },
+    {
+      "name": "postgres_execute_query",
+      "description": "Executes a read-only or write SQL query against the configured PostgreSQL database connection pool and returns structured rows, affected row counts, and execution metadata. Always prefer parameterized queries and LIMIT clauses when inspecting large production tables to avoid overwhelming the context window with thousands of raw rows.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sql": { "type": "string", "description": "The complete PostgreSQL SQL statement to execute on the active connection pool." },
+          "params": { "type": "array", "description": "Optional positional array of bound parameters corresponding to $1, $2 placeholders inside the SQL query." },
+          "timeout_ms": { "type": "number", "description": "Maximum execution time in milliseconds before the statement is cancelled cleanly by the server." }
+        },
+        "required": ["sql"]
+      }
+    },
+    {
+      "name": "slack_post_message",
+      "description": "Posts a rich formatted Slack message into any public channel, private channel, or direct message thread that the connected workspace bot has been invited to. Supports Block Kit JSON payloads, thread_ts replies, link unfurling controls, and custom plain-text fallback notifications for mobile push alerts.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "channel": { "type": "string", "description": "Slack channel ID such as C0123456789 or DM conversation ID where the message will be delivered." },
+          "text": { "type": "string", "description": "Primary Markdown-compatible message text displayed in notifications and plain clients." },
+          "thread_ts": { "type": "string", "description": "Optional timestamp ID of a parent message if you want this message to appear as a threaded reply." },
+          "unfurl_links": { "type": "boolean", "description": "Whether Slack should automatically expand rich previews for URLs contained in the message text." }
+        },
+        "required": ["channel", "text"]
+      }
+    },
+    {
+      "name": "linear_create_issue",
+      "description": "Creates a new engineering or product issue inside a Linear team workspace with optional priority, estimate points, assignee, cycle, project association, parent issue nesting, and label UUIDs. Ideal for triaging user bugs or turning pull request follow-ups into tracked backlog items.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "teamId": { "type": "string", "description": "UUID of the Linear team that will own this newly created issue." },
+          "title": { "type": "string", "description": "Short actionable title describing the task, bug, or feature request." },
+          "description": { "type": "string", "description": "Detailed Markdown specification including acceptance criteria and reproduction steps." },
+          "priority": { "type": "number", "description": "Numeric priority from 0 (No priority), 1 (Urgent), 2 (High), 3 (Medium), to 4 (Low)." }
+        },
+        "required": ["teamId", "title"]
+      }
+    },
+    {
+      "name": "stripe_list_invoices",
+      "description": "Lists historical and open customer invoices from Stripe with optional filtering by customer ID, subscription ID, invoice status, and created timestamp range. Returns invoice totals, currency codes, hosted URLs, and payment status metadata for billing investigations.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "customer": { "type": "string", "description": "Optional Stripe customer identifier beginning with cus_ to restrict returned invoices." },
+          "status": { "type": "string", "enum": ["draft", "open", "paid", "uncollectible", "void"], "description": "Optional invoice lifecycle status filter." },
+          "limit": { "type": "number", "description": "Number of invoice records to retrieve per request from 1 up to 100." }
+        }
+      }
+    },
+    {
+      "name": "web_fetch_markdown",
+      "description": "Fetches a public HTTP or HTTPS webpage and converts HTML into clean Markdown while stripping navigation chrome, scripts, styles, and repetitive footer noise. Useful when reading documentation or articles inside coding agents with limited context budgets.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": { "type": "string", "description": "Fully qualified HTTP or HTTPS URL of the public page you want to fetch." },
+          "max_chars": { "type": "number", "description": "Optional upper bound on returned Markdown characters to avoid bloating the prompt." }
+        },
+        "required": ["url"]
+      }
+    },
+    {
+      "name": "fs_read_file",
+      "description": "Reads a UTF-8 text file from disk starting at an optional line offset with bounded line counts so large source files do not overflow the model context window.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": { "type": "string", "description": "Absolute path to the file on the local filesystem." },
+          "start_line": { "type": "number", "description": "1-indexed starting line number." },
+          "end_line": { "type": "number", "description": "1-indexed inclusive ending line number." }
+        },
+        "required": ["path"]
+      }
+    },
+    {
+      "name": "sentry_list_issues",
+      "description": "Retrieves unresolved or resolved error groups from Sentry across a specified organization and project slug. Supports filtering by query expression, environment, and sorting by frequency or most recent occurrence to prioritize production incident debugging.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "organization": { "type": "string", "description": "Sentry organization slug owning the target project." },
+          "project": { "type": "string", "description": "Sentry project slug to query errors from." },
+          "query": { "type": "string", "description": "Sentry search query such as is:unresolved level:error." }
+        },
+        "required": ["organization", "project"]
+      }
+    },
+    {
+      "name": "vercel_get_deployment",
+      "description": "Inspects the build status, assigned domains, environment target, timestamps, and error summary for a specific Vercel deployment ID or hostname URL.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "idOrUrl": { "type": "string", "description": "Vercel deployment ID (dpl_...) or full preview/production hostname." }
+        },
+        "required": ["idOrUrl"]
+      }
+    },
+    {
+      "name": "cloudflare_purge_cache",
+      "description": "Purges cached edge assets for a Cloudflare zone either by explicit list of full URLs or across the entire zone. Use carefully during production incidents when stale HTML or JSON responses must be invalidated immediately across global edge POPs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "zoneId": { "type": "string", "description": "32-character hexadecimal Cloudflare zone ID." },
+          "files": { "type": "array", "description": "Optional list of exact URLs to purge from the CDN edge cache." },
+          "purgeEverything": { "type": "boolean", "description": "When true, invalidates every cached asset in the entire zone." }
+        },
+        "required": ["zoneId"]
+      }
+    },
+    {
+      "name": "health_ping",
+      "description": "Returns ok.",
+      "inputSchema": { "type": "object", "properties": {} }
+    }
+  ]
+}
