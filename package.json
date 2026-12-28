@@ -1,5 +1,5 @@
 {
-  "name": "mcp-diet",
+  "name": "mcp-token-diet",
   "version": "0.1.0",
   "description": "MCP Context Bloat Profiler & Schema Slimmer — see how many tokens your Claude Code / Cursor MCP servers burn before you type a single prompt, and shrink verbose descriptions deterministically.",
   "type": "module",
@@ -8,6 +8,7 @@
     "node": ">=18"
   },
   "bin": {
+    "mcp-token-diet": "./bin/mcp-diet.mjs",
     "mcp-diet": "./bin/mcp-diet.mjs"
   },
   "scripts": {

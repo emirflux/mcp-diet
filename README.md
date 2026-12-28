@@ -24,20 +24,25 @@ Attach 5–10 MCP servers to Claude Code or Cursor and verbose tool descriptions
 
 > **Honesty note:** Token counts use a transparent `~4 chars/token` heuristic so it runs offline with zero API calls or external tokenizers.
 
-## Quick Start (Zero Install Needed)
+## Quick Start
+
+```bash
+# Run directly via npx (zero install)
+npx mcp-token-diet scan --demo
+
+# Profile your own MCP tools/list JSON (or claude_desktop_config.json)
+npx mcp-token-diet scan ./my-mcp-tools.json
+
+# Deterministically compress verbose tool schemas
+npx mcp-token-diet diet ./my-mcp-tools.json --out ./slim-tools.json
+```
+
+Or run locally from source:
 
 ```bash
 git clone https://github.com/emirflux/mcp-diet.git
 cd mcp-diet
-
-# 1. Profile the bundled 12-tool bloated stack
 node bin/mcp-diet.mjs scan --demo
-
-# 2. Profile your own MCP tools/list JSON (or claude_desktop_config.json)
-node bin/mcp-diet.mjs scan ./my-mcp-tools.json
-
-# 3. Deterministically compress verbose tool schemas
-node bin/mcp-diet.mjs diet ./my-mcp-tools.json --out ./slim-tools.json
 ```
 
 ## Live Web Profiler (No Install)
